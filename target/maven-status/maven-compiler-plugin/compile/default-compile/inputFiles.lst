@@ -8,6 +8,7 @@
 /Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/configuration/AuditingEntityListener.java
 /Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/configuration/BCryptPasswordEncoder.java
 /Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/configuration/CorsFilter.java
+/Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/service/AbstractService.java
 /Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/controller/TaskController.java
 /Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/model/Payload.java
 /Users/aleksandarcica/Desktop/projects/kanban-board/src/main/java/com/example/Kanban/Board/mapper/TaskRowReducer.java

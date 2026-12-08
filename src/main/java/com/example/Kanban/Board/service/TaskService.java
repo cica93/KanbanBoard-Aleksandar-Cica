@@ -13,40 +13,34 @@ import com.example.Kanban.Board.dto.PageResponse;
 import com.example.Kanban.Board.dto.TaskPatchDTO;
 import com.example.Kanban.Board.dto.TasksByStatusDTO;
 import com.example.Kanban.Board.exceptions.TaskDoesNotExistException;
-import com.example.Kanban.Board.filters.PredicateCreator;
 import com.example.Kanban.Board.model.Task;
 import com.example.Kanban.Board.model.TaskStatus;
 import com.example.Kanban.Board.repository.NativeTaskRepository;
 import com.example.Kanban.Board.repository.TaskRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.EntityManager;
+import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
 import jakarta.transaction.SystemException;
 import jakarta.transaction.TransactionManager;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
-public class TaskService {
+public class TaskService extends AbstractService {
 
-    private final TaskRepository taskRepository;
-    private final EntityManager entityManager;
-    private final TransactionManager transactionManager;
-    private final Jdbi jdbi;
-    private final ObjectMapper objectMapper;
+    private  TaskRepository taskRepository;
+    private  TransactionManager transactionManager;
+    private  Jdbi jdbi;
 
-    public TaskService(TaskRepository taskRepository, EntityManager entityManager, TransactionManager transactionManager, Jdbi jdbi, ObjectMapper objectMapper) {
+    @Inject
+    public TaskService(TaskRepository taskRepository,
+            TransactionManager transactionManager,
+                    Jdbi jdbi) {
+        super();
         this.taskRepository = taskRepository;
-        this.entityManager = entityManager;
         this.transactionManager = transactionManager;
         this.jdbi = jdbi;
-        this.objectMapper = objectMapper;
     }
 
     public Response get(Integer limit, Integer offset, String description) {
@@ -65,44 +59,19 @@ public class TaskService {
         return Response.ok(result).build();
     }
 
-    public Response getTableResponse(String filter, Integer limit, Integer offset, String sortColumn, String direction) {
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-
-        CriteriaQuery<Task> query = cb.createQuery(Task.class);
-
-        Root<Task> taskRoot = query.from(Task.class);
-
-        query.select(cb.construct(
-                Task.class,
-                taskRoot.get("id"),
-                taskRoot.get("version"),
-                taskRoot.get("title"),
-                taskRoot.get("description"),
-                taskRoot.get("taskStatus"),
-                taskRoot.get("taskPriority"),
-                taskRoot.get("createdAt"),
-                taskRoot.get("updatedAt")));
-
-        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
-        Root<Task> countRoot = countQuery.from(Task.class);
-        Predicate predicates = PredicateCreator.buildFilters(cb, taskRoot, filter, objectMapper);
-        countQuery.select(cb.count(countRoot)).where(PredicateCreator.buildFilters(cb, countRoot, filter, objectMapper));
-        Long total = entityManager.createQuery(countQuery).getSingleResult();
-
-        query.where(predicates);
-        query.orderBy(
-                "desc".equalsIgnoreCase(direction)
-                ? cb.desc(taskRoot.get(sortColumn))
-                : cb.asc(taskRoot.get(sortColumn)));
-
-        List<Task> tasks = entityManager
-                .createQuery(query)
-                .setFirstResult(offset == null ? 0 : offset)
-                .setMaxResults(limit == null ? 20 : limit)
-                .getResultList();
-
-        PageResponse<Task> pageResponse = new PageResponse<>(tasks, total);
-        return Response.ok(pageResponse).build();
+    public Response getTableResponse(String filter, Integer limit, Integer offset, String columnSort,
+            String direction) {
+        PageResponse<Map<String, Object>> response = findByFilters(Task.class, List.of(
+                "id",
+                "title",
+                "version",
+                "description",
+                "taskStatus",
+                "taskPriority",
+                "createdAt",
+                "updatedAt"), filter, limit, offset, columnSort, direction, true);
+                
+        return Response.ok(response).build();
     }
 
     public Response getById(Long id) throws TaskDoesNotExistException {

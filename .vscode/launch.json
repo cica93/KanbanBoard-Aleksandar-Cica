@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "KanbanBoardApplication",
+            "request": "launch",
+            "mainClass": "com.example.Kanban.Board.KanbanBoardApplication",
+            "projectName": "com.example-Kanban-Board"
+        },
+        {
+            "type": "java",
             "name": "Current File",
             "request": "launch",
             "mainClass": "${file}"

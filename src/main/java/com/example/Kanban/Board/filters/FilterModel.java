@@ -9,7 +9,8 @@ public record FilterModel(
         String operator,
         List<FilterModel> conditions,
         String type,
-        Object filter
+        Object filter,
+        Long filterTo
         ) {
 
 }

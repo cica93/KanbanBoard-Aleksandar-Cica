@@ -118,10 +118,17 @@ public class PredicateCreator {
             }
 
             case IN_RANGE -> {
+                if (isFilterTypeDate) {
+                    yield cb.between(
+                    path.as(LocalDate.class),
+                    LocalDate.parse(filter.dateFrom()),
+                    LocalDate.parse(filter.dateTo()));
+                }
                 yield cb.between(
-                path.as(LocalDate.class),
-                LocalDate.parse(filter.dateFrom()),
-                LocalDate.parse(filter.dateTo()));
+                (Expression<? extends Comparable>) path,
+                (Comparable) filter.filter(),
+                (Comparable) filter.filterTo()
+                );
             }
 
             case NOT_CONTAINS ->
