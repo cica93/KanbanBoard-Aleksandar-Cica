@@ -134,6 +134,7 @@ public class TaskService {
         Task existingTask = findByIdOrElseThrow(id);
         checkVersions(existingTask.getVersion(), version);
         task.setCreatedBy(existingTask.getCreatedBy());
+        task.setCreatedAt(existingTask.getCreatedAt());
         task.setTaskOrder(existingTask.getTaskOrder());
         task.setVersion(version);
         task.setId(id);
